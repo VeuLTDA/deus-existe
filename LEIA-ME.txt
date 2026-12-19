@@ -1,0 +1,1 @@
+Publique index.html, .nojekyll, manuscrito.json e SHA256SUMS.txt na raiz de um repositório GitHub. Em Settings > Pages selecione Deploy from a branch, main, /(root). O Cristi local usa respostas temáticas. Não requer API.
