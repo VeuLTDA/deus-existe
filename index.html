@@ -24,12 +24,20 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
 window.addEventListener('hashchange',show);window.addEventListener('popstate',show);show();
 })();
 </script><style>
-#book-sound{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;z-index:45;width:224px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 3px 16px #0004}
-#book-sound iframe{display:block;width:206px;height:200px;border:0;border-radius:5px}
-#book-sound button{font-size:12px;padding:6px 9px}#book-sound .sound-label{font-size:11px;color:var(--muted);margin:3px 0}
+#book-sound{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));right:12px;z-index:45;width:min(240px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 3px 16px #0004}
+#book-player{display:block;width:100%;height:200px;border:0;border-radius:5px}
+#book-sound button{font-size:12px;padding:7px 9px}#book-sound .sound-label{font-size:11px;color:var(--muted);margin:3px 0}#book-sound .sound-actions{display:flex;gap:6px;flex-wrap:wrap}
+#sound-status{font-size:11px;line-height:1.35;color:var(--muted);margin:5px 0 0}
 @media print{#book-sound{display:none}}
 </style>
-<aside id="book-sound" aria-label="Música de fundo" style="display:block"><div class="sound-label">you need to sleep. — Julez</div><iframe id="book-player" title="you need to sleep. — Julez" src="https://www.youtube.com/embed/LFn2Qry5rEs?enablejsapi=1&amp;loop=1&amp;playlist=LFn2Qry5rEs&amp;playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><button id="book-sound-toggle" type="button">Silenciar</button></aside>
+<div id="book-sound" aria-label="Música de fundo"><div class="sound-label">you need to sleep. — YouTube</div><iframe id="book-player" title="you need to sleep." src="https://www.youtube.com/embed/LFn2Qry5rEs?enablejsapi=1&amp;loop=1&amp;playlist=LFn2Qry5rEs&amp;playsinline=1&amp;controls=1&amp;origin=https%3A%2F%2Fveultda.github.io" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div class="sound-actions"><button id="book-sound-play" type="button">▶ Tocar</button><button id="book-sound-toggle" type="button" aria-pressed="false">Silenciar</button></div><p id="sound-status" role="status">No iPhone, toque em ▶ para iniciar a música.</p><a class="sound-label" href="https://youtu.be/LFn2Qry5rEs" target="_blank" rel="noopener">Abrir música no YouTube</a></div>
 <script>
-(function(){var player=document.getElementById('book-player'),button=document.getElementById('book-sound-toggle'),muted=false;button.addEventListener('click',function(){muted=!muted;player.contentWindow.postMessage(JSON.stringify({event:'command',func:muted?'mute':'unMute',args:[]}), 'https://www.youtube.com');button.textContent=muted?'Reativar som':'Silenciar';});})();
+(function(){
+var play=document.getElementById('book-sound-play'),mute=document.getElementById('book-sound-toggle'),status=document.getElementById('sound-status'),player,ready=false,playing=false,muted=false;
+function render(){play.textContent=playing?'❚❚ Pausar':'▶ Tocar';mute.textContent=muted?'Reativar som':'Silenciar';mute.setAttribute('aria-pressed',String(muted));}
+window.onYouTubeIframeAPIReady=function(){player=new YT.Player('book-player',{events:{onReady:function(){ready=true;status.textContent='Toque para iniciar a música.';render();},onStateChange:function(e){playing=e.data===YT.PlayerState.PLAYING;if(playing){muted=player.isMuted();status.textContent='Música em reprodução.';}else if(e.data===YT.PlayerState.PAUSED){status.textContent='Música pausada.';}render();},onError:function(){status.textContent='O vídeo não pôde tocar aqui. Use o link do YouTube.';},onAutoplayBlocked:function(){status.textContent='Toque no botão ▶ do próprio vídeo para iniciar.';}}});};
+play.addEventListener('click',function(){if(!ready){status.textContent='Toque no botão ▶ do próprio vídeo.';return;}if(playing){player.pauseVideo();}else{if(!muted)player.unMute();player.playVideo();status.textContent='Se não iniciar, toque no ▶ do vídeo.';}});
+mute.addEventListener('click',function(){if(!ready){status.textContent='Use os controles do vídeo.';return;}muted=!player.isMuted();if(muted)player.mute();else player.unMute();render();});
+var api=document.createElement('script');api.src='https://www.youtube.com/iframe_api';api.onerror=function(){status.textContent='Use os controles do próprio vídeo.';};document.head.appendChild(api);
+})();
 </script></body></html>
